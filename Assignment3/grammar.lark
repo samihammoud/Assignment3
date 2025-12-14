@@ -1,0 +1,45 @@
+?start: prog
+prog: exp (";;" exp)*
+
+?exp: "\\" NAME "." exp                         -> lam
+      | "let" NAME "=" exp "in" exp             -> let
+      | "letrec" NAME "=" exp "in" exp          -> rec
+      | exp1
+
+?exp1: "if" exp "then" exp "else" exp           -> ite
+      | exp1 "==" exp1                          -> eq
+      | exp1 "<=" exp1                          -> leq
+      | exp2
+
+?exp2: exp3
+
+?exp3: exp3 "+" exp4                            -> add
+      | exp3 "-" exp4                           -> sub
+      | exp4
+
+?exp4: exp4 "*" exp5                            -> mult
+      | exp5
+
+?exp5: "hd" exp5                                -> hd
+      | "tl" exp5                               -> tl
+      | "-" exp5                                -> neg
+      | exp6
+
+// exponents / application
+?exp6: exp6 exp7                                -> app
+      | exp7
+
+?exp7: exp8 ":" exp7                            -> cons
+      | exp8
+
+?exp8: "#"                                      -> nil
+      | NAME                                    -> var
+      | NUMBER                                  -> number
+      | "(" exp ")"
+
+NAME: /[a-z_][a-zA-Z0-9_]*/
+%import common.NUMBER
+%import common.INT
+
+%import common.WS
+%ignore WS
